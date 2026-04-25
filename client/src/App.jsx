@@ -19,7 +19,14 @@ import QRMenu from './pages/QRMenu';
 
 const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div>Loading...</div>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center bg-surface">
+      <div className="text-center space-y-4">
+        <div className="w-12 h-12 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-zinc-500 text-sm">Loading...</p>
+      </div>
+    </div>
+  );
   if (!user) return <Navigate to="/login" />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/" />;
   return children;
@@ -27,10 +34,15 @@ const ProtectedRoute = ({ children, roles }) => {
 
 const MainLayout = ({ children }) => {
   return (
-    <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="flex h-screen bg-surface overflow-hidden">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto p-8">
-        {children}
+      <main className="flex-1 overflow-y-auto">
+        {/* Subtle grid background pattern */}
+        <div className="min-h-full grid-pattern">
+          <div className="p-6 lg:p-8 max-w-[1600px] mx-auto">
+            {children}
+          </div>
+        </div>
       </main>
     </div>
   );
@@ -41,11 +53,31 @@ function App() {
     <AuthProvider>
       <SocketProvider>
         <Router>
-          <Toaster position="top-right" />
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 3500,
+              style: {
+                background: '#18181b',
+                color: '#fafafa',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: '12px',
+                fontSize: '14px',
+                fontWeight: '500',
+                boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+              },
+              success: {
+                iconTheme: { primary: '#f59e0b', secondary: '#0f0f12' },
+              },
+              error: {
+                iconTheme: { primary: '#f87171', secondary: '#0f0f12' },
+              },
+            }}
+          />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/public/menu/:tableId" element={<QRMenu />} />
-            
+
             <Route path="/" element={
               <ProtectedRoute>
                 <MainLayout><Dashboard /></MainLayout>
@@ -76,6 +108,7 @@ function App() {
                 <MainLayout><Billing /></MainLayout>
               </ProtectedRoute>
             } />
+            <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </Router>
       </SocketProvider>
